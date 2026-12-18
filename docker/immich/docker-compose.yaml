@@ -35,7 +35,10 @@ services:
     volumes:
       - model-cache:/cache
     env_file:
-      - stack.env
+      DB_HOSTNAME: database
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DATABASE_NAME: ${DB_DATABASE_NAME}
     restart: always
     healthcheck:
       disable: false
