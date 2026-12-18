@@ -14,6 +14,8 @@ services:
       - ./cache:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
+      - stack.env
+    environment:
       DB_HOSTNAME: database
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
