@@ -14,7 +14,10 @@ services:
       - ./cache:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
-      - stack.env
+      DB_HOSTNAME: database
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DATABASE_NAME: ${DB_DATABASE_NAME}
     ports:
       - '2283:2283'
     depends_on:
@@ -35,10 +38,7 @@ services:
     volumes:
       - model-cache:/cache
     env_file:
-      DB_HOSTNAME: database
-      DB_USERNAME: ${DB_USERNAME}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_DATABASE_NAME: ${DB_DATABASE_NAME}
+      - stack.env
     restart: always
     healthcheck:
       disable: false
