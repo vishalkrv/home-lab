@@ -1,0 +1,49 @@
+services:
+  mediaflow-proxy:
+    image: mhdzumair/mediaflow-proxy:latest
+    container_name: mediaflow-proxy
+    restart: unless-stopped
+    ports:
+      - "8888:8888"
+    environment:
+      API_PASSWORD: ${MEDIAFLOW_API_PASSWORD}
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - /mnt/user/appdata/mediaflow-proxy/patches:/patches:ro
+    command:
+      - sh
+      - -c
+      - >-
+        python /patches/patch_aac.py;
+        exec python -m gunicorn mediaflow_proxy.main:app
+        -w "$${WEB_CONCURRENCY:-$${GUNICORN_WORKERS:-4}}"
+        -k uvicorn.workers.UvicornWorker
+        --bind "0.0.0.0:$${PORT:-8888}"
+        --timeout 120 --max-requests 500 --max-requests-jitter 200
+        --access-logfile - --error-logfile - --log-level info
+        --forwarded-allow-ips "$${FORWARDED_ALLOW_IPS:-127.0.0.1}"
+    networks:
+      - streaming-net
+
+  aiostreams:
+    image: ghcr.io/viren070/aiostreams:latest
+    container_name: aiostreams
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      BASE_URL: http://${NAS_IP}:3001
+      SECRET_KEY: ${AIOSTREAMS_SECRET_KEY}
+      DATABASE_URI: sqlite://./data/db.sqlite
+      NODE_ENV: production
+      SETTINGS_REFRESH_INTERVAL: "0"
+    volumes:
+      - /mnt/user/appdata/aiostreams:/app/data
+    depends_on:
+      - mediaflow-proxy
+    networks:
+      - streaming-net
+
+networks:
+  streaming-net:
+    driver: bridge
