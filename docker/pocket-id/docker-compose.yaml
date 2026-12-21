@@ -1,0 +1,23 @@
+services:
+  pocket-id:
+    image: ghcr.io/pocket-id/pocket-id:v3
+    container_name: pocket-id
+    restart: unless-stopped
+    env_file:
+      - stack.env
+    environment:
+      APP_URL: ${APP_URL}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      ANALYTICS_DISABLED: "true"
+    ports:
+      - "1411:1411"
+    volumes:
+      - /docker/pocket-id/data:/app/data
+      - /docker/pocket-id/cache:/app/cache
+    healthcheck:
+      test: ["CMD", "/app/pocket-id", "healthcheck"]
+      interval: 1m30s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
