@@ -11,6 +11,7 @@ services:
       - TZ=${TZ}
     volumes:
       - /mnt/user/appdata/jellyfin/library:/config
+      - /mnt/user/appdata/jellyfin/transcode:/transcode
       - /mnt/user/Media/TV:/data/tvshows
       - /mnt/user/Media/Movie:/data/movies
       - /mnt/user/Media/Music:/data/music
